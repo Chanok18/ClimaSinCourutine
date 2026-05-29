@@ -1,18 +1,15 @@
 package com.example.climaappcoroutine
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
-
-
+/**
+ * CAPA MODELO (Versión SIN Corrutinas - MALA PRÁCTICA)
+ * Esta función bloquea el hilo desde el que se llama.
+ */
 class WeatherRepository {
 
-    suspend fun fetchWeather(): String {
-        // Dispatchers.IO: Hilo optimizado para entrada/salida (Internet, Base de datos).
-        // Usamos withContext para asegurar que esta operación NO bloquee el hilo principal.
-        return withContext(Dispatchers.IO) {
-            delay(3000) // Simulación de una llamada a una API de clima
-            "Clima actual: 20°C"
-        }
+    fun fetchWeather(): String {
+        // BLOQUEO TOTAL: Thread.sleep detiene el hilo por completo.
+        // Si se llama desde el Main Thread, la app dejará de responder (ANR).
+        Thread.sleep(3000) 
+        return "Clima actual: 20°C"
     }
 }

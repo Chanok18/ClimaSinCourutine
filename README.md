@@ -1,33 +1,35 @@
 # ClimaAppCoroutine 🌦️
 
-Aplicación educativa para exposición universitaria sobre **Kotlin Coroutines** y arquitectura **MVVM** en Android.
+Aplicación educativa para exposición universitaria sobre **Programación Asíncrona** y arquitectura **MVVM** en Android.
 
 ## 🎯 Objetivo
-El propósito de esta aplicación es demostrar cómo manejar tareas asíncronas (como una consulta a internet)
-sin bloquear la interfaz de usuario, utilizando un flujo de hilos optimizado.
+El propósito de esta aplicación es realizar una comparativa técnica entre el bloqueo del Hilo Principal (Main Thread) y el uso eficiente de hilos con **Kotlin Coroutines**.
+
+## 🧪 El Experimento: Con vs Sin Corrutinas
+
+### 1. Versión SIN Corrutinas (Estado Actual) ❌
+En esta configuración, la aplicación ejecuta una tarea pesada directamente en el Hilo Principal usando `Thread.sleep(3000)`.
+- **Qué observar**: Al pulsar el botón, la interfaz se congela totalmente. El indicador de carga no gira y la App no responde a ningún toque durante 3 segundos.
+- **Explicación**: El hilo encargado de dibujar la pantalla está "dormido", por lo que no puede procesar los cambios visuales ni las interacciones.
+
+### 2. Versión CON Corrutinas (Mejora) ✅
+Utiliza `viewModelScope.launch` y `withContext(Dispatchers.IO)` con `delay(3000)`.
+- **Qué observar**: La App permanece fluida. El círculo de carga gira suavemente y el usuario puede seguir interactuando con la interfaz mientras espera el resultado.
+- **Explicación**: La tarea se suspende y se delega a un hilo de fondo, liberando al Hilo Principal para que siga atendiendo al usuario.
 
 ## 🛠️ Tecnologías Utilizadas
 - **Jetpack Compose**: Para la interfaz de usuario moderna.
-- **Kotlin Coroutines**: Para la programación asíncrona y manejo de hilos.
+- **Kotlin Coroutines**: Para la programación asíncrona (cuando está activado).
 - **ViewModel**: Para gestionar el estado de la pantalla y separar la lógica de la UI.
 - **Repository Pattern**: Para la abstracción de la fuente de datos.
-
-## 🚀 Conceptos Clave de la Exposición
-- **Dispatchers.IO**: Usado en el `WeatherRepository` para simular la descarga de datos sin trabar la App.
-- **Dispatchers.Main**: Usado automáticamente al regresar al `ViewModel` para actualizar el estado y recomponer la vista.
-- **Suspensión**: Uso de `delay(3000)` para simular latencia de red de forma eficiente.
 
 ---
 
 ## 📝 Bitácora de Consultas (Prompts)
 Durante el desarrollo, se utilizaron herramientas de IA para resolver dudas técnicas puntuales:
 
-### Prompt 1: 
-> "Hola chat, estoy haciendo una App de clima con Jetpack Compose y MVVM. Eres senior en programacion mobile Necesito que al pulsar un botón mi ViewModel
-> dispare una corrutina que cambie un estado a 'Cargando', espere 3 segundos y luego actualice el clima.
-> ¿Cómo puedo usar `viewModelScope` de forma correcta para que la UI no se bloquee?"
+### Prompt 1: Concepto de Bloqueo de UI
+> "Hola chat, soy estudiante y estoy haciendo una app de clima. ¿Cómo puedo demostrar en código que si no uso hilos la pantalla de Android se congela? Quiero usar un `Thread.sleep` en un ViewModel para que mi profesor vea el error y luego corregirlo con corrutinas."
 
 ### Prompt 2: Error de Configuración de AndroidX
-> "Chat, me sale el error `app:debugRuntimeClasspath contains AndroidX dependencies. ¿Qué debo agregar en el archivo
- > `gradle.properties` 
-> para solucionar este conflicto de dependencias?"
+> "Chat, mi proyecto de Android Studio marca error en `debugRuntimeClasspath` diciendo que faltan propiedades de AndroidX. ¿Qué debo poner en `gradle.properties` para que compile?"

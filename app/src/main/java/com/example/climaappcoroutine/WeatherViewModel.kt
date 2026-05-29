@@ -4,12 +4,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.launch
 
 /**
  * ESTADO DE LA UI
- * Representa qué se debe mostrar en la pantalla en un momento dado.
  */
 data class WeatherUiState(
     val weatherResult: String = "Presiona el botón para ver el clima",
@@ -17,33 +14,28 @@ data class WeatherUiState(
 )
 
 /**
- * CAPA VIEWMODEL
- * Actúa como puente entre el Repositorio (datos) y la Vista (UI).
- * Maneja el estado de la pantalla y sobrevive a cambios de configuración.
+ * CAPA VIEWMODEL (Versión SIN Corrutinas - MALA PRÁCTICA)
+ * Aquí demostramos qué pasa cuando NO usamos corrutinas y bloqueamos el hilo de la UI.
  */
 class WeatherViewModel : ViewModel() {
     
-    // El ViewModel se comunica con el Repositorio
     private val repository = WeatherRepository()
 
     // Estado observable por la UI
-    var uiState by mutableStateOf(WeatherUiState())
+    var uiState by mutableStateOf(WeatherUiState(weatherResult = "MODO: SIN Corrutinas (Bloqueante)"))
         private set
 
     fun consultarClima() {
-        // Lanzamos una corrutina en el scope del ViewModel.
-        // Por defecto, esto inicia en el Hilo Principal (Main Thread).
-        viewModelScope.launch {
-            // 1. Cambiamos el estado a "Cargando"
-            uiState = uiState.copy(isLoading = true, weatherResult = "Cargando clima...")
+        // Intentamos mostrar "Cargando...", pero Compose no llegará a dibujarlo 
+        // porque bloquearemos el hilo inmediatamente después.
+        uiState = uiState.copy(isLoading = true, weatherResult = "Cargando clima...")
 
-            // 2. Pedimos los datos al repositorio.
-            // El repositorio se encargará de cambiar a Dispatchers.IO internamente.
-            val resultado = repository.fetchWeather()
+        // BLOQUEO DEL HILO PRINCIPAL:
+        // Llamamos a una función que usa Thread.sleep(3000) directamente.
+        // El hilo de la UI se detiene y la aplicación se queda "congelada".
+        val resultado = repository.fetchWeather()
 
-            // 3. Cuando el repositorio termina, recibimos el resultado aquí.
-            // Seguimos en el Hilo Principal, así que actualizamos el estado de forma segura.
-            uiState = uiState.copy(isLoading = false, weatherResult = resultado)
-        }
+        // Solo después de 3 segundos el hilo se libera y actualiza esto.
+        uiState = uiState.copy(isLoading = false, weatherResult = resultado)
     }
 }
